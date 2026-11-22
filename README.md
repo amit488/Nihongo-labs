@@ -1,36 +1,50 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Nihongo Labs
 
-## Getting Started
+A Japanese learning workspace built with Next.js 16, React 19, TypeScript, Supabase/PostgreSQL and Razorpay.
 
-First, run the development server:
+## Features
+
+JLPT N5/N4 grammar and vocabulary, kana/kanji lessons, reading, sentence-building practice, quizzes, flashcards with spaced repetition, progress tracking, quick revision, memberships, and an administrative dashboard.
+
+## Local development
+
+Use Node.js 22, Docker (for local Supabase), and npm.
 
 ```bash
+npm ci
+npx supabase start
+npx supabase db reset --local
+cp .env.local.example .env.local
+# Replace placeholders with values from: npx supabase status
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+See [README_LOCAL.md](README_LOCAL.md) for detailed setup, database migrations, email verification and billing configuration.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Quality checks
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+npm run lint
+npm run test:backend
+npx tsc --noEmit
+npm run build
+npx supabase test db --local
+```
 
-## Learn More
+GitHub Actions runs these checks (including a fresh local database reset) on pull requests and pushes to `main`.
 
-To learn more about Next.js, take a look at the following resources:
+## Architecture
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+- `src/app`: Next.js pages, server actions and API routes
+- `src/components/nihongo`: learner and admin interfaces
+- `src/lib/nihongo/server`: trusted server-side logic and provider integrations
+- `supabase/migrations`: ordered, canonical schema and security migrations
+- `supabase/tests`: database access/security verification
+- `tests`: application and domain regression tests
+- `docs`: implementation notes and operations guidance
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Some legacy snapshots are retained in `nihongo_labs_complete_source` and `nihongo_labs_database`; the root `src` and `supabase/migrations` are authoritative. Do not manually apply old snapshot SQL on top of a fully migrated database.
 
-## Deploy on Vercel
+## Security
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Never commit `.env.local` or Razorpay/Supabase server secrets. Confirm deployment proxy trust settings before enabling public abuse controls. Verify payment lifecycle changes in the Razorpay sandbox before production release.

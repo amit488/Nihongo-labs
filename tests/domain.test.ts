@@ -44,6 +44,9 @@ test('addInterval handles calendar periods and lifetime', () => {
   assert.equal(addInterval(new Date('2026-01-15T00:00:00.000Z'), 'month')?.toISOString(), '2026-02-15T00:00:00.000Z');
   assert.equal(addInterval(new Date('2026-01-15T00:00:00.000Z'), 'year')?.toISOString(), '2027-01-15T00:00:00.000Z');
   assert.equal(addInterval(new Date('2026-01-15T00:00:00.000Z'), 'lifetime'), null);
+  assert.equal(addInterval(new Date('2026-01-31T13:22:11.000Z'), 'month')?.toISOString(), '2026-02-28T13:22:11.000Z');
+  assert.equal(addInterval(new Date('2024-02-29T00:00:00.000Z'), 'year')?.toISOString(), '2025-02-28T00:00:00.000Z');
+  assert.throws(() => addInterval(new Date(), 'month', 0), RangeError);
 });
 
 test('applyStudyTimeCredit updates an existing local activity day without changing other days', () => {
